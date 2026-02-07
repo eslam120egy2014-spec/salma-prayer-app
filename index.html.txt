@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تطبيق الصلاة لسلمي</title>
+<style>
+body { font-family: Arial,sans-serif; text-align:center; background:#f0f8ff; padding:20px; transition: background 0.3s; overflow-x:hidden; }
+h1 { color:#2c7; }
+button { font-size:18px; padding:15px 30px; margin:10px; border-radius:10px; cursor:pointer; border:none; background:linear-gradient(90deg,#ffb347,#ffcc33); color:#fff; transition: transform 0.2s, background 0.3s; }
+button:active { transform: scale(1.1); }
+#message { margin-top:20px; font-size:20px; color:#f80; min-height:50px; }
+#points, #streak { margin-top:10px; font-size:18px; color:#07c; }
+.star { position:absolute; font-size:24px; animation: floatUp 1s ease-out forwards; pointer-events:none; }
+@keyframes floatUp { 0% { opacity:1; transform: translateY(0) scale(1); } 100% { opacity:0; transform: translateY(-70px) scale(1.5); } }
+</style>
+</head>
+<body>
+
+<h1>أهلاً يا سلمى 🌸</h1>
+
+<button onclick="pray('فجر', this)">فجر</button>
+<button onclick="pray('ظهر', this)">ظهر</button>
+<button onclick="pray('عصر', this)">عصر</button>
+<button onclick="pray('مغرب', this)">مغرب</button>
+<button onclick="pray('عشاء', this)">عشاء</button>
+
+<div id="message"></div>
+<div id="points">النقاط: 0</div>
+<div id="streak">سلسلة الأيام المتتالية: 0</div>
+
+<audio id="sound" src="https://www.soundjay.com/button/sounds/button-3.mp3"></audio>
+
+<script>
+let points = localStorage.getItem('points') ? parseInt(localStorage.getItem('points')) : 0;
+let streak = localStorage.getItem('streak') ? parseInt(localStorage.getItem('streak')) : 0;
+let lastDate = localStorage.getItem('lastDate') || '';
+
+document.getElementById('points').innerText = 'النقاط: ' + points;
+document.getElementById('streak').innerText = 'سلسلة الأيام المتتالية: ' + streak;
+
+const messages = [
+  "فخر كبير ليكي يا سلمى 🌸",
+  "صلاة رائعة اليوم! 💛",
+  "استمري على هذا العطاء يا جميلة ✨",
+  "يا بطل، صلاتك رفعت معنوياتك! 🌟",
+  "ممتازة جدًا! Keep going 💖"
+];
+
+function pray(prayerName, btn) {
+  const today = new Date().toDateString();
+  if(lastDate === today){
+    // نفس اليوم، ما نزيدش الستريك
+  } else {
+    if(lastDate === new Date(Date.now()-86400000).toDateString()){
+      streak += 1; 
+    } else {
+      streak = 1; 
+    }
+    lastDate = today;
+    localStorage.setItem('streak', streak);
+    localStorage.setItem('lastDate', lastDate);
+  }
+  
+  points += 1;
+  localStorage.setItem('points', points);
+  
+  document.getElementById('points').innerText = 'النقاط: ' + points;
+  document.getElementById('streak').innerText = 'سلسلة الأيام المتتالية: ' + streak;
+  
+  const msg = messages[Math.floor(Math.random() * messages.length)];
+  let extraMsg = '';
+  if(streak % 3 === 0) extraMsg = ' 🎉 مكافأة: نجمة إضافية!';
+  document.getElementById('message').innerText = `صلاة ${prayerName} تمت! - ${msg}${extraMsg}`;
+  
+  document.body.style.background = '#'+Math.floor(Math.random()*16777215).toString(16);
+  setTimeout(()=>{document.body.style.background='#f0f8ff'},300);
+
+  for(let i=0;i<3;i++){
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.innerText = '⭐';
+    star.style.left = (btn.offsetLeft + btn.offsetWidth/2 - 12 + Math.random()*20 -10) + 'px';
+    star.style.top = (btn.offsetTop - 20) + 'px';
+    document.body.appendChild(star);
+    setTimeout(()=>{document.body.removeChild(star)},1000);
+  }
+
+  document.getElementById('sound').play();
+}
+</script>
+
+</body>
+</html>
